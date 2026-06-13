@@ -16,6 +16,7 @@
 
 package org.springframework.cloud.consul.binder;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -120,7 +121,7 @@ public class EventService {
 				Event event = events.get(i);
 				Long eventIndex = event.getWaitIndex();
 				if (lastIndex.equals(eventIndex)) {
-					events = events.subList(i + 1, events.size());
+					events = new ArrayList<>(events.subList(i + 1, events.size()));
 					break;
 				}
 			}
