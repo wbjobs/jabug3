@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker info:*)",
+      "Bash(./mvnw -pl spring-cloud-consul-discovery -am test -Dtest=ConsulServiceRegistryStatusTests -DfailIfNoTests=false)",
+      "Bash(mvn -version)"
+    ]
+  }
+}

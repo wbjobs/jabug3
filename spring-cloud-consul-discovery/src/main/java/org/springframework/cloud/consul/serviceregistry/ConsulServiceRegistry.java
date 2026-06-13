@@ -33,6 +33,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.util.ReflectionUtils;
 
 import static org.springframework.boot.health.contributor.Status.OUT_OF_SERVICE;
+import static org.springframework.boot.health.contributor.Status.UNKNOWN;
 import static org.springframework.boot.health.contributor.Status.UP;
 
 /**
@@ -121,12 +122,23 @@ public class ConsulServiceRegistry implements ServiceRegistry<ConsulRegistration
 		ResponseEntity<List<Check>> response = this.client.getHealthChecksForService(serviceId);
 		List<Check> checks = response.getBody();
 
-		for (Check check : checks) {
-			if (check.getServiceId().equals(registration.getInstanceId())) {
-				if (check.getName().equalsIgnoreCase("Service Maintenance Mode")) {
-					return OUT_OF_SERVICE.getCode();
+		boolean foundMatchingCheck = false;
+		if (checks != null) {
+			for (Check check : checks) {
+				if (registration.getInstanceId().equals(check.getServiceId())) {
+					foundMatchingCheck = true;
+					if ("Service Maintenance Mode".equalsIgnoreCase(check.getName())) {
+						return OUT_OF_SERVICE.getCode();
+					}
 				}
 			}
+		}
+
+		// The body can be null/empty when Consul returns nothing or a call fails, and the
+		// instance may simply have no check registered. The absence of a check does not mean
+		// the service is healthy, so report the status as unknown rather than up.
+		if (!foundMatchingCheck) {
+			return UNKNOWN.getCode();
 		}
 
 		return UP.getCode();
