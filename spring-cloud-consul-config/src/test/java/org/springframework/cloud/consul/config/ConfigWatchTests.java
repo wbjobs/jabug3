@@ -136,6 +136,42 @@ public class ConfigWatchTests {
 	}
 
 	@Test
+	public void sameIndexInDifferentContextsPublishesEventsForBoth() {
+		ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
+
+		ConsulClient consul = mock(ConsulClient.class);
+
+		String contextA = "/config/appA/";
+		String contextB = "/config/appB/";
+
+		GetValue getValueA = new GetValue();
+		GetValue getValueB = new GetValue();
+
+		// Both contexts return the same new index (e.g. Consul global index)
+		HttpHeaders headers = new HttpHeaders();
+		headers.add(ConsulHeaders.INDEX_HEADER, "100");
+		headers.add(ConsulHeaders.LAST_CONTACT_HEADER, "1");
+
+		when(consul.getKVValues(eq(contextA), nullable(String.class), anyLong(), anyLong()))
+			.thenReturn(ResponseEntity.status(HttpStatus.OK).headers(headers).body(Arrays.asList(getValueA)));
+		when(consul.getKVValues(eq(contextB), nullable(String.class), anyLong(), anyLong()))
+			.thenReturn(ResponseEntity.status(HttpStatus.OK).headers(headers).body(Arrays.asList(getValueB)));
+
+		LinkedHashMap<String, Long> initialIndexes = new LinkedHashMap<>();
+		initialIndexes.put(contextA, 50L);
+		initialIndexes.put(contextB, 50L);
+
+		ConfigWatch watch = new ConfigWatch(this.configProperties, consul, initialIndexes);
+		watch.setApplicationEventPublisher(eventPublisher);
+		watch.start();
+
+		watch.watchConfigKeyValues();
+
+		// Both contexts should publish events even though they share the same new index
+		verify(eventPublisher, times(2)).publishEvent(any(RefreshEvent.class));
+	}
+
+	@Test
 	public void firstCallDoesNotPublishEvent() {
 		ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 		this.configProperties.setFormat(FILES);
