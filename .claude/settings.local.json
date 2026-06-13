@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -q -o -pl spring-cloud-consul-core -am test-compile)",
+      "Bash(mvn -v)",
+      "Bash(echo \"JAVA_HOME=$JAVA_HOME\")",
+      "Read(//d/developSoftWare/Java/**)",
+      "Read(//c/Program Files/**)"
+    ]
+  }
+}

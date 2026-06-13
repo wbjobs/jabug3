@@ -18,6 +18,7 @@ package org.springframework.cloud.consul;
 
 import jakarta.validation.constraints.NotNull;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.cloud.consul.model.http.KeyStoreInstanceType;
 import org.springframework.core.style.ToStringCreator;
@@ -59,6 +60,10 @@ public class ConsulProperties {
 
 	/** Custom path if consul is under non-root. */
 	private String path;
+
+	/** ACL token sent with Consul requests via the X-Consul-Token header. */
+	@Value("${consul.token:${CONSUL_TOKEN:${spring.cloud.consul.token:${SPRING_CLOUD_CONSUL_TOKEN:}}}}")
+	private String aclToken;
 
 	public String getHost() {
 		return this.host;
@@ -108,10 +113,19 @@ public class ConsulProperties {
 		this.path = path;
 	}
 
+	public String getAclToken() {
+		return this.aclToken;
+	}
+
+	public void setAclToken(String aclToken) {
+		this.aclToken = aclToken;
+	}
+
 	@Override
 	public String toString() {
 		return "ConsulProperties{" + "host='" + this.host + '\'' + ", port=" + this.port + ", scheme=" + this.scheme
-				+ ", tls=" + this.tls + ", enabled=" + this.enabled + ", path=" + this.path + "}";
+				+ ", tls=" + this.tls + ", enabled=" + this.enabled + ", path=" + this.path + ", aclToken="
+				+ (this.aclToken != null ? "******" : null) + "}";
 	}
 
 	/**

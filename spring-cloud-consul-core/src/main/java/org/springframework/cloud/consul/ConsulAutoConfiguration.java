@@ -202,8 +202,8 @@ public class ConsulAutoConfiguration {
 		@ConditionalOnMissingBean
 		@ConditionalOnEnabledHealthIndicator("consul")
 		public ConsulHealthIndicator consulHealthIndicator(ConsulClient consulClient,
-				ConsulHealthIndicatorProperties properties) {
-			return new ConsulHealthIndicator(consulClient, properties);
+				ConsulHealthIndicatorProperties properties, ConsulProperties consulProperties) {
+			return new ConsulHealthIndicator(consulClient, properties, consulProperties.getAclToken());
 		}
 
 	}
