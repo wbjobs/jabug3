@@ -81,6 +81,13 @@ public class ConsulAutoServiceRegistrationTests {
 	}
 
 	@Test
+	public void normalizeForDnsFallsBackToDefaultWhenNoValidContent() {
+		assertThat(normalizeForDns("___")).isEqualTo("application");
+		assertThat(normalizeForDns("")).isEqualTo("application");
+		assertThat(normalizeForDns(null)).isEqualTo("application");
+	}
+
+	@Test
 	public void normalizedFailsIfFirstCharIsNumber() {
 		assertThatThrownBy(() -> normalizeForDns("9abc")).isInstanceOf(IllegalArgumentException.class);
 	}

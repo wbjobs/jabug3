@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -pl spring-cloud-consul-discovery -am -DskipTests test-compile -q)",
+      "Bash(command -v mvn)",
+      "Bash(mvn -v)"
+    ]
+  }
+}

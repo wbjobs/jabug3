@@ -46,6 +46,8 @@ public class ConsulAutoRegistration extends ConsulRegistration {
 	 */
 	public static final char SEPARATOR = '-';
 
+	private static final String DEFAULT_ID = "application";
+
 	private final AutoServiceRegistrationProperties autoServiceRegistrationProperties;
 
 	private final ApplicationContext context;
@@ -165,29 +167,41 @@ public class ConsulAutoRegistration extends ConsulRegistration {
 	}
 
 	public static String normalizeForDns(String s) {
-		if (s == null || !Character.isLetter(s.charAt(0)) || !Character.isLetterOrDigit(s.charAt(s.length() - 1))) {
+		StringBuilder normalized = new StringBuilder();
+		if (s != null) {
+			Character prev = null;
+			for (char curr : s.toCharArray()) {
+				Character toAppend = null;
+				if (Character.isLetterOrDigit(curr)) {
+					toAppend = curr;
+				}
+				else if (prev == null || !(prev == SEPARATOR)) {
+					toAppend = SEPARATOR;
+				}
+				if (toAppend != null) {
+					normalized.append(toAppend);
+					prev = toAppend;
+				}
+			}
+		}
+
+		String result = normalized.toString();
+
+		// If normalization left no usable characters (e.g. the input was empty/null or
+		// contained only separators, such as "___" collapsing to "-"), fall back to a
+		// default rather than returning or throwing on an invalid Consul service id.
+		if (result.chars().noneMatch(Character::isLetterOrDigit)) {
+			return DEFAULT_ID;
+		}
+
+		// The id has content but must still start with a letter and end with a letter or digit.
+		if (!Character.isLetter(result.charAt(0)) || !Character.isLetterOrDigit(result.charAt(result.length() - 1))) {
 			throw new IllegalArgumentException(
 					"Consul service ids must not be empty, must start " + "with a letter, end with a letter or digit, "
 							+ "and have as interior characters only letters, " + "digits, and hyphen: " + s);
 		}
 
-		StringBuilder normalized = new StringBuilder();
-		Character prev = null;
-		for (char curr : s.toCharArray()) {
-			Character toAppend = null;
-			if (Character.isLetterOrDigit(curr)) {
-				toAppend = curr;
-			}
-			else if (prev == null || !(prev == SEPARATOR)) {
-				toAppend = SEPARATOR;
-			}
-			if (toAppend != null) {
-				normalized.append(toAppend);
-				prev = toAppend;
-			}
-		}
-
-		return normalized.toString();
+		return result;
 	}
 
 	private static Map<String, String> getMetadata(ConsulDiscoveryProperties properties) {
