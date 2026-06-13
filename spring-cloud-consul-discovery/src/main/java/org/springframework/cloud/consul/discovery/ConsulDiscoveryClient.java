@@ -91,7 +91,7 @@ public class ConsulDiscoveryClient implements DiscoveryClient {
 			.getBody();
 
 		for (String serviceId : catalogServices.keySet()) {
-			addInstancesToList(instances, serviceId, null);
+			addInstancesToList(instances, serviceId, QueryParams.DEFAULT);
 		}
 		return instances;
 	}
