@@ -19,6 +19,7 @@ package org.springframework.cloud.consul.config;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -177,7 +178,7 @@ public class ConsulPropertySource extends EnumerablePropertySource<ConsulClient>
 		if (value == null) {
 			return null;
 		}
-		return new String(Base64.getDecoder().decode(value));
+		return new String(Base64.getDecoder().decode(value), StandardCharsets.UTF_8);
 	}
 
 	protected Map<String, Object> getProperties() {

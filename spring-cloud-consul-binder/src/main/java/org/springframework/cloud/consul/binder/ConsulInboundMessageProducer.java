@@ -16,6 +16,7 @@
 
 package org.springframework.cloud.consul.binder;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -96,7 +97,7 @@ public class ConsulInboundMessageProducer extends MessageProducerSupport {
 			for (Event event : events) {
 				// Map<String, Object> headers = new HashMap<>();
 				// headers.put(MessageHeaders.REPLY_CHANNEL, outputChannel.)
-				String decoded = new String(Base64.getDecoder().decode(event.getPayload()));
+				String decoded = new String(Base64.getDecoder().decode(event.getPayload()), StandardCharsets.UTF_8);
 				sendMessage(getMessageBuilderFactory().withPayload(decoded)
 					// TODO: support headers
 					.build());
