@@ -32,9 +32,12 @@ public class ConsulHealthIndicator extends AbstractHealthIndicator {
 
 	private ConsulHealthIndicatorProperties properties;
 
-	public ConsulHealthIndicator(ConsulClient consul, ConsulHealthIndicatorProperties properties) {
+	private String aclToken;
+
+	public ConsulHealthIndicator(ConsulClient consul, ConsulHealthIndicatorProperties properties, String aclToken) {
 		this.consul = consul;
 		this.properties = properties;
+		this.aclToken = aclToken;
 	}
 
 	@Override
@@ -42,7 +45,8 @@ public class ConsulHealthIndicator extends AbstractHealthIndicator {
 		final String leaderStatus = this.consul.getStatusLeader().getBody();
 		builder.up().withDetail("leader", leaderStatus);
 		if (properties.isIncludeServicesQuery()) {
-			ResponseEntity<Map<String, List<String>>> response = this.consul.getCatalogServices();
+			ResponseEntity<Map<String, List<String>>> response = this.consul
+				.getCatalogServices(this.aclToken, ConsulClient.QueryParams.DEFAULT);
 			final Map<String, List<String>> services = response.getBody();
 			builder.withDetail("services", services);
 		}

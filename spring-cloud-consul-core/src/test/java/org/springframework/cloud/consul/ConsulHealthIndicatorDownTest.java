@@ -28,6 +28,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,9 +57,9 @@ public class ConsulHealthIndicatorDownTest {
 	public void statusIsDownWhenConsulClientFailsToGetServices() {
 		String leaderStatus = "OK";
 		when(consulClient.getStatusLeader()).thenReturn(ResponseEntity.ok(leaderStatus));
-		when(consulClient.getCatalogServices()).thenThrow(new RuntimeException("no services"));
+		when(consulClient.getCatalogServices(any(), any())).thenThrow(new RuntimeException("no services"));
 		assertThat(this.healthEndpoint.health().getStatus()).as("health status was not DOWN").isEqualTo(Status.DOWN);
-		verify(consulClient).getCatalogServices();
+		verify(consulClient).getCatalogServices(any(), any());
 	}
 
 	@EnableAutoConfiguration

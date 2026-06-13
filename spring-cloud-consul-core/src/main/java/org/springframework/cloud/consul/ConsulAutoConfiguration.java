@@ -30,6 +30,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.actuate.autoconfigure.endpoint.condition.ConditionalOnAvailableEndpoint;
 import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.autoconfigure.aop.AopAutoConfiguration;
@@ -202,8 +203,9 @@ public class ConsulAutoConfiguration {
 		@ConditionalOnMissingBean
 		@ConditionalOnEnabledHealthIndicator("consul")
 		public ConsulHealthIndicator consulHealthIndicator(ConsulClient consulClient,
-				ConsulHealthIndicatorProperties properties) {
-			return new ConsulHealthIndicator(consulClient, properties);
+				ConsulHealthIndicatorProperties properties,
+				@Value("${consul.token:${CONSUL_TOKEN:${spring.cloud.consul.token:${SPRING_CLOUD_CONSUL_TOKEN:}}}}") String aclToken) {
+			return new ConsulHealthIndicator(consulClient, properties, aclToken);
 		}
 
 	}
