@@ -16,7 +16,7 @@
 
 package org.springframework.cloud.consul.binder;
 
-import java.util.Arrays;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.cloud.consul.ConsulClient;
 import org.springframework.cloud.consul.model.http.event.Event;
@@ -48,7 +48,7 @@ public class ConsulSendingHandler extends AbstractMessageHandler {
 
 		Object payload = message.getPayload();
 		if (payload instanceof byte[]) {
-			payload = Arrays.toString((byte[]) payload);
+			payload = new String((byte[]) payload, StandardCharsets.UTF_8);
 		}
 
 		// TODO: support headers
