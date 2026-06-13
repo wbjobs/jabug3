@@ -166,9 +166,8 @@ public class ConfigWatch implements ApplicationEventPublisherAware, SmartLifecyc
 					Long newIndex = ConsulHeaders.getConsulIndex(response);
 
 					if (newIndex != null && !newIndex.equals(currentIndex)) {
-						// don't publish the same index again, don't publish the first
-						// time (-1) so index can be primed
-						if (!this.consulIndexes.containsValue(newIndex) && !currentIndex.equals(-1L)) {
+						// don't publish the first time (-1) so the index can be primed
+						if (!currentIndex.equals(-1L)) {
 							if (log.isTraceEnabled()) {
 								log.trace("Context " + context + " has new index " + newIndex);
 							}
