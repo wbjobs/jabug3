@@ -30,9 +30,11 @@ import org.springframework.cloud.consul.model.http.agent.NewService;
 import org.springframework.cloud.consul.model.http.health.Check;
 import org.springframework.core.log.LogMessage;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.ReflectionUtils;
 
 import static org.springframework.boot.health.contributor.Status.OUT_OF_SERVICE;
+import static org.springframework.boot.health.contributor.Status.UNKNOWN;
 import static org.springframework.boot.health.contributor.Status.UP;
 
 /**
@@ -121,12 +123,24 @@ public class ConsulServiceRegistry implements ServiceRegistry<ConsulRegistration
 		ResponseEntity<List<Check>> response = this.client.getHealthChecksForService(serviceId);
 		List<Check> checks = response.getBody();
 
+		if (CollectionUtils.isEmpty(checks)) {
+			log.warn(LogMessage.format("No health checks returned for service: %s", serviceId));
+			return UNKNOWN.getCode();
+		}
+
+		boolean found = false;
 		for (Check check : checks) {
 			if (check.getServiceId().equals(registration.getInstanceId())) {
+				found = true;
 				if (check.getName().equalsIgnoreCase("Service Maintenance Mode")) {
 					return OUT_OF_SERVICE.getCode();
 				}
 			}
+		}
+
+		if (!found) {
+			log.warn(LogMessage.format("No matching health check found for instance: %s", registration.getInstanceId()));
+			return UNKNOWN.getCode();
 		}
 
 		return UP.getCode();
