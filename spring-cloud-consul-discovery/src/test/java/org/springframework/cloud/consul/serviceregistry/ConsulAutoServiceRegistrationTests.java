@@ -95,6 +95,36 @@ public class ConsulAutoServiceRegistrationTests {
 		assertThatThrownBy(() -> normalizeForDns("abc:")).isInstanceOf(IllegalArgumentException.class);
 	}
 
+	@Test
+	public void normalizeForDnsWithDefaultReturnsDefaultForNull() {
+		assertThat(normalizeForDns(null, "fallback")).isEqualTo("fallback");
+	}
+
+	@Test
+	public void normalizeForDnsWithDefaultReturnsDefaultForAllSeparators() {
+		assertThat(normalizeForDns("---", "fallback")).isEqualTo("fallback");
+	}
+
+	@Test
+	public void normalizeForDnsWithDefaultReturnsDefaultForLeadingDigit() {
+		assertThat(normalizeForDns("9abc", "fallback")).isEqualTo("fallback");
+	}
+
+	@Test
+	public void normalizeForDnsWithDefaultReturnsDefaultForTrailingSeparator() {
+		assertThat(normalizeForDns("abc-", "fallback")).isEqualTo("fallback");
+	}
+
+	@Test
+	public void normalizeForDnsWithDefaultReturnsNormalizedForValidInput() {
+		assertThat(normalizeForDns("ab::c1", "fallback")).isEqualTo("ab-c1");
+	}
+
+	@Test
+	public void normalizeForDnsWithDefaultReturnsNormalizedForCleanInput() {
+		assertThat(normalizeForDns("abc1", "fallback")).isEqualTo("abc1");
+	}
+
 	@SpringBootConfiguration
 	@EnableAutoConfiguration
 	@ImportAutoConfiguration({ AutoServiceRegistrationConfiguration.class, ConsulAutoConfiguration.class,

@@ -85,7 +85,7 @@ public class ConsulAutoRegistration extends ConsulRegistration {
 		if (!properties.isPreferAgentAddress()) {
 			service.setAddress(properties.getHostname());
 		}
-		service.setName(normalizeForDns(appName));
+		service.setName(normalizeForDns(appName, "application"));
 		service.setTags(new ArrayList<>(properties.getTags()));
 		service.setEnableTagOverride(properties.getEnableTagOverride());
 		service.setMeta(getMetadata(properties));
@@ -159,9 +159,10 @@ public class ConsulAutoRegistration extends ConsulRegistration {
 	public static String getInstanceId(ConsulDiscoveryProperties properties, ApplicationContext context) {
 		if (!StringUtils.hasText(properties.getInstanceId())) {
 			return normalizeForDns(
-					IdUtils.getDefaultInstanceId(context.getEnvironment(), properties.isIncludeHostnameInInstanceId()));
+					IdUtils.getDefaultInstanceId(context.getEnvironment(), properties.isIncludeHostnameInInstanceId()),
+					"application");
 		}
-		return normalizeForDns(properties.getInstanceId());
+		return normalizeForDns(properties.getInstanceId(), "application");
 	}
 
 	public static String normalizeForDns(String s) {
@@ -171,6 +172,33 @@ public class ConsulAutoRegistration extends ConsulRegistration {
 							+ "and have as interior characters only letters, " + "digits, and hyphen: " + s);
 		}
 
+		return normalizeForDnsBody(s);
+	}
+
+	/**
+	 * Normalize a string for DNS compatibility. If the normalized result is not a valid
+	 * Consul service id (must start with a letter, end with a letter or digit), returns
+	 * the provided default instead of throwing an exception.
+	 * @param s the string to normalize
+	 * @param defaultId the fallback value if normalization produces an invalid result
+	 * @return the normalized string, or defaultId if the result is invalid
+	 */
+	public static String normalizeForDns(String s, String defaultId) {
+		if (s == null) {
+			return defaultId;
+		}
+
+		String normalized = normalizeForDnsBody(s);
+
+		if (normalized.isEmpty() || !Character.isLetter(normalized.charAt(0))
+				|| !Character.isLetterOrDigit(normalized.charAt(normalized.length() - 1))) {
+			return defaultId;
+		}
+
+		return normalized;
+	}
+
+	private static String normalizeForDnsBody(String s) {
 		StringBuilder normalized = new StringBuilder();
 		Character prev = null;
 		for (char curr : s.toCharArray()) {
@@ -275,9 +303,10 @@ public class ConsulAutoRegistration extends ConsulRegistration {
 	public static String getManagementServiceId(ConsulDiscoveryProperties properties, ApplicationContext context) {
 		final String instanceId = properties.getInstanceId();
 		if (StringUtils.hasText(instanceId)) {
-			return normalizeForDns(instanceId + SEPARATOR + properties.getManagementSuffix());
+			return normalizeForDns(instanceId + SEPARATOR + properties.getManagementSuffix(),
+					"application" + SEPARATOR + properties.getManagementSuffix());
 		}
-		return normalizeForDns(IdUtils.getDefaultInstanceId(context.getEnvironment(), false)) + SEPARATOR
+		return normalizeForDns(IdUtils.getDefaultInstanceId(context.getEnvironment(), false), "application") + SEPARATOR
 				+ properties.getManagementSuffix();
 	}
 
@@ -289,9 +318,11 @@ public class ConsulAutoRegistration extends ConsulRegistration {
 	public static String getManagementServiceName(ConsulDiscoveryProperties properties, Environment env) {
 		final String appName = properties.getServiceName();
 		if (StringUtils.hasText(appName)) {
-			return normalizeForDns(appName + SEPARATOR + properties.getManagementSuffix());
+			return normalizeForDns(appName + SEPARATOR + properties.getManagementSuffix(),
+					"application" + SEPARATOR + properties.getManagementSuffix());
 		}
-		return normalizeForDns(getAppName(properties, env)) + SEPARATOR + properties.getManagementSuffix();
+		return normalizeForDns(getAppName(properties, env), "application") + SEPARATOR
+				+ properties.getManagementSuffix();
 	}
 
 	/**
