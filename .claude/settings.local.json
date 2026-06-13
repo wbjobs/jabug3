@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw -q -pl spring-cloud-consul-discovery -am -o compile)"
+    ]
+  }
+}
